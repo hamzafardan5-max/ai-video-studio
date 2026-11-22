@@ -6,6 +6,7 @@ import {ThreeShowcase} from "./three-showcase/ThreeShowcase";
 import {BattleOfCannae} from "./battle-of-cannae";
 import {BattleOfCannaeV2} from "./battle-of-cannae-v2";
 import {BattleOfCannaeV3} from "./battle-of-cannae-v3";
+import {BattleOfWaterloo} from "./battle-of-waterloo";
 
 loadFont("normal", {
   weights: ["400", "600", "700", "800", "900"],
@@ -51,6 +52,14 @@ export const RemotionRoot: React.FC = () => {
         id="BattleOfCannaeV3"
         component={BattleOfCannaeV3}
         durationInFrames={900}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BattleOfWaterloo"
+        component={BattleOfWaterloo}
+        durationInFrames={2327}
         fps={30}
         width={1080}
         height={1920}
