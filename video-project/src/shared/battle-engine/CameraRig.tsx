@@ -76,10 +76,15 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       }
     }
 
-    // Continuous subtle documentary breathing/parallax drift (slow sine wave)
-    const phase = (frame / Math.max(1, durationInFrames)) * Math.PI * 2;
-    const driftX = Math.sin(phase) * driftAmplitude;
-    const driftZ = Math.cos(phase * 0.5) * (driftAmplitude * 0.6);
+    // Gentle never-frozen documentary drift, faded in/out at the head and tail.
+    const driftAmount = interpolate(
+      frame,
+      [0, 70, Math.max(71, durationInFrames - 70), Math.max(72, durationInFrames - 1)],
+      [0, 1, 1, 0],
+      { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    );
+    const driftX = Math.sin(frame / 230) * driftAmplitude * 0.68 * driftAmount;
+    const driftZ = Math.cos(frame / 270) * driftAmplitude * 0.5 * driftAmount;
 
     // Clamp minimum Y height so flanks stay visible in 9:16 portrait framing
     const safeY = Math.max(minSafeHeight, basePos[1]);
@@ -131,35 +136,40 @@ export const CameraRig: React.FC<CameraRigProps> = ({
 };
 
 /**
- * Helper to generate a proven 3-Act Documentary Camera Arc (Establishing -> Climax -> Pull-Back)
- * whenever a battle only needs standard wide-to-climax-to-overview choreography.
+ * Helper to generate the proven 3-Act Documentary Camera Arc
+ * (Establishing -> Climax -> Pull-Back) in the cinematic v2 style: a slow
+ * ceremonial push-in, one deliberate zoom onto the climax focus, then a smooth
+ * pull-back to the wide overview. `climaxFocus.z` is the look-at depth of the
+ * decisive moment; the arc eases toward it and back out.
  */
 export function buildThreeActCameraKeyframes(
   totalFrames: number,
   climaxFocus: { x: number; z: number; frame: number }
 ): CameraKeyframe[] {
-  const act1End = Math.round(totalFrames * 0.25);
-  const climaxStart = Math.max(act1End + 30, climaxFocus.frame - 45);
-  const climaxEnd = Math.min(Math.round(totalFrames * 0.85), climaxFocus.frame + 75);
-  const pullBackStart = Math.round(totalFrames * 0.88);
+  const f = totalFrames / 900;
+  const cx = climaxFocus.x;
+  const cz = climaxFocus.z;
+  const climaxStart = Math.max(Math.round(totalFrames * 0.25), climaxFocus.frame - 45);
+  const climaxEnd = Math.min(Math.round(totalFrames * 0.85), climaxFocus.frame + 50);
+
+  const key = (frame: number, position: [number, number, number], lookAtZ: number): CameraKeyframe => ({
+    frame: Math.round(frame),
+    position: [position[0] + cx * 0.45, position[1], position[2]],
+    lookAt: [cx * 0.5, 0, cz * lookAtZ],
+  });
 
   return [
-    // Act 1: Wide Strategic Establishing Shot (100% of battlefield visible)
-    { frame: 0, position: [0, 135, 65], lookAt: [0, 0, -2] },
-    { frame: act1End, position: [2, 133, 62], lookAt: [0, 0, -2] },
-    // Act 2 -> Act 3: Deliberate Climax Focus (clamped safe height)
-    {
-      frame: climaxStart,
-      position: [climaxFocus.x * 0.45, 96, climaxFocus.z + 70],
-      lookAt: [climaxFocus.x * 0.5, 0, climaxFocus.z],
-    },
-    {
-      frame: climaxEnd,
-      position: [climaxFocus.x * 0.45, 94, climaxFocus.z + 70],
-      lookAt: [climaxFocus.x * 0.5, 0, climaxFocus.z],
-    },
-    // Final Pull-Back: Full Encirclement / Outcome Overview
-    { frame: pullBackStart, position: [0, 130, 62], lookAt: [0, 0, -2] },
-    { frame: totalFrames, position: [0, 135, 65], lookAt: [0, 0, -2] },
+    // Act 1 — wide establishing, slow ceremonial push-in.
+    key(0, [0, 135, 65], 0.08),
+    key(150 * f, [2, 134, 63], 0.08),
+    key(330 * f, [0, 130, 58], 0.25),
+    key(470 * f, [0, 126, 50], 0.45),
+    // Act 2 -> 3 — deliberate climax zoom onto the encirclement pocket.
+    key(climaxStart, [-2, 120, 34], 0.8),
+    key(climaxEnd, [0, 118, 17], 1),
+    // Final pull-back — full battlefield / outcome overview.
+    key(800 * f, [0, 124, 40], 0.6),
+    key(860 * f, [0, 134, 64], 0.25),
+    key(totalFrames, [0, 135, 65], 0.08),
   ];
 }

@@ -278,6 +278,8 @@ const varro = makeUnit('rome-varro', 'Varro', 'attacker', 'commander', 4, 2.5, [
 export const battleData: HistoricalBattleData = {
   id: 'battle-of-cannae-v3',
   title: 'Battle of Cannae',
+  shortTitle: 'Cannae',
+  introKicker: 'Second Punic War · 216 BC',
   date: '2 August 216 BC',
   location: 'Cannae, Apulia, Italy',
   era: RESEARCH.era,
@@ -290,7 +292,7 @@ export const battleData: HistoricalBattleData = {
 
   factions: {
     attacker: {
-      name: 'Roman Republic',
+      name: 'Rome',
       commander: 'Varro & Paullus',
       strength: '86,400',
       color: ROME,

@@ -28,6 +28,10 @@ export interface BattlePhase {
 export interface HistoricalBattleData {
   id: string;
   title: string;
+  /** Short display name for the cinematic title card (e.g. "Cannae"). Defaults to `title`. */
+  shortTitle?: string;
+  /** Small gold kicker above the title (e.g. "Second Punic War · 216 BC"). Defaults to `date`. */
+  introKicker?: string;
   date: string;
   location: string;
   era: 'ancient' | 'medieval' | 'napoleonic' | 'world-wars' | 'modern';

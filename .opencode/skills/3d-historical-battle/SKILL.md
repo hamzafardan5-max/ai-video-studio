@@ -47,16 +47,16 @@ Do **NOT** rewrite schema types, research matrices, 3D arrow geometry, emblem te
 
 1. **`BattleTemplate.tsx`** — Master scene wiring template; copy its exact layout into every new battle's `index.tsx`.
 2. **`historicalResearch.ts`** — Period-adaptive primary source matrix (`PERIOD_RESEARCH_MATRIX`).
-3. **`battleData.ts`** — Canonical `HistoricalBattleData` schema + `calculateArmyStrengthAtFrame()`.
+3. **`battleData.ts`** — Canonical `HistoricalBattleData` schema (including optional `shortTitle` + `introKicker` for the title card) + `calculateArmyStrengthAtFrame()`.
 4. **`formationBuilder.ts`** — Use `createBattleLine()` and `createCrescentFormation()` inside `battleData.ts` to generate non-overlapping initial troop deployments automatically.
 5. **`battleValidator.ts`** — Call `validateBattleData(battleData)` at the top of `index.tsx` to catch overlaps, >2s arrows, >2 arrows/phase, or missing historical sources.
-6. **`CameraRig.tsx`** — Place `<CameraRig keyframes={battleData.cameraKeyframes} />` inside `<ThreeCanvas>` for cubic-eased 3-act camera choreography (`buildThreeActCameraKeyframes()`), subtle parallax drift, anti-crop height clamping (`y >= 82`), 3-point golden-hour lighting, and horizon fog.
+6. **`CameraRig.tsx`** — Place `<CameraRig keyframes={battleData.cameraKeyframes} />` inside `<ThreeCanvas>` for the cinematic v2 camera: a cubic-eased 9-keyframe 3-act arc (`buildThreeActCameraKeyframes()`), a gentle never-frozen drift that fades in/out at the head and tail, anti-crop height clamping (`y >= 82`), 3-point golden-hour lighting, and horizon fog.
 7. **`TerrainMesh.tsx`** — Use `createElevationSampler()` + `<TerrainMesh />` for vertex-colored cartographic relief, contour lines, rivers, grid, and T4-optimized instanced forests.
 8. **`TroopUnit.tsx`** — Render `battleData.units` with smooth eased waypoints, obsidian side rims, depletion scaling, and deterministic combat sparks.
 9. **`unitTextureGenerator.ts`** — Used automatically by `TroopUnit.tsx` to render Roman-to-Modern weapon/unit silhouettes (Sword, Shield+Sword, Spears, Triple Phalanx, Bow & Arrow, Horse+Weapon badges, War Elephant, Crossed Muskets, Field Cannon, Tank, Aircraft, Crown) instead of abstract `X` icons.
 10. **`TacticalArrow.tsx`** — Render `battleData.arrows` as zero-overhang *HistoryMarche* flat ribbon arrows (`durationFrames <= 60`, max 1–2 per phase, triggered **35–50 frames BEFORE** troops march).
 11. **`MapLabels3D.tsx`** — Place `<MapLabels3D />` inside `<ThreeCanvas>` for GPU sprite callouts over named rivers/hills and moving `commander` units.
-12. **`BattleHud.tsx`** — Place `<BattleHud battle={battleData} />` beside `<ThreeCanvas>` for YouTube Shorts 9:16 safe-zone framing (`top: 155`, `bottom: 390`, `left: 60`, `right: 140`), docking title card, live tug-of-war strength bar, phase captions, and source credits.
+12. **`BattleHud.tsx`** — Place `<BattleHud battle={battleData} />` beside `<ThreeCanvas>` for the cinematic v2 HUD (safe zone `top: 150`, `bottom: 380`, `left: 60`, `right: 140`): opening title card (small gold kicker → giant title → faction versus crests) that fades out, a docking top badge + live win-probability strength meter, bottom-corner phase captions, and the outcome card at 92% of the timeline.
 13. **`BattleAudioMixer.tsx`** — Place `<BattleAudioMixer battle={battleData} enabled={false} />` in `index.tsx` (set `enabled={true}` when `.mp3` SFX files are present in `public/audio/battle/`).
 
 ---
@@ -65,3 +65,15 @@ Do **NOT** rewrite schema types, research matrices, 3D arrow geometry, emblem te
 - **Mandatory Full-Battle Opening (0% to 25% of frames):** Start with a wide establishing shot (`y >= 130`, `fov = 45`) showing 100% of both armies and terrain features inside the 9:16 frame.
 - **No Unnecessary Zooms:** Allow at most **one** deliberate slow zoom (`y >= 85`) during the decisive climax, followed by a smooth pull-back to the wide overview in the final 15% of frames.
 - **Strategy-First Arrow Pacing ("Plan -> Pause -> Execute"):** Trigger 1–2 arrows **35–50 frames BEFORE** troops move, hold for `<= 60` frames (2.0s max), and fade out cleanly before blocks advance.
+
+---
+
+## 8. Cinematic HUD & Camera Style (v2 Blueprint — MANDATORY)
+Replicate the `battle-of-cannae-v2` look in every new battle through the shared engine:
+
+- **Opening title card (0–82 frames):** small gold uppercase kicker (`introKicker`, e.g. "Second Punic War · 216 BC"), a giant 138px title (`shortTitle`, e.g. "CANNAE"), a gold hairline divider, then a versus row of the two faction crests (name · commander · strength). The card rises in and fades out by frame 82.
+- **Top dock (from frame 76):** compact pill badge (`shortTitle` + `date`) on the left, location on the right; directly below it the **win-probability meter** — live `calculateArmyStrengthAtFrame()` percentages and a split faction-coloured bar.
+- **Bottom-left phase captions (from frame 100):** the active `BattlePhase` title + subtitle in a left-accented card at `bottom: 400`, sliding in and swapping per phase.
+- **Outcome card (92% of timeline):** gold-left-bordered card at `bottom: 400` with `WINNER WINS`, summary, and casualties.
+- **Camera:** `buildThreeActCameraKeyframes()` emits a slow 9-keyframe push-in (0–52% of frames), one deliberate climax zoom onto `climaxFocus` (~68–79%), then a smooth pull-back to the wide overview (89–100%). A gentle `sin`/`cos` drift (≈1.5 / 1.1 world units) fades in by frame 70 and out at the tail so the frame is never frozen.
+- **Safe zone:** keep all HUD text inside `top >= 150`, `bottom >= 380`, `left >= 60`, `right >= 140`.
