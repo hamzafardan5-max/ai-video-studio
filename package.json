@@ -1,0 +1,27 @@
+{
+  "name": "ai-video-studio",
+  "version": "1.0.0",
+  "description": "Three.js Musical Shorts Pipeline - Deterministic 9:16 vertical musical physics simulations",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "render": "node scripts/render.js",
+    "render:1080p": "node scripts/render.js --res=1080p",
+    "render:2k": "node scripts/render.js --res=2k"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "tone": "^15.0.4"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "puppeteer": "^23.0.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

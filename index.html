@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Studio - Three.js Musical Shorts</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0f;
+      color: #e8e8e8;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #app { display: flex; flex-direction: column; height: 100vh; }
+    #canvas-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #050508;
+      position: relative;
+    }
+    #canvas-container canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: 0 0 60px rgba(0, 200, 255, 0.08), 0 0 120px rgba(255, 215, 0, 0.04);
+    }
+    #ui-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .ui-panel {
+      pointer-events: auto;
+      background: rgba(10, 10, 18, 0.92);
+      border: 1px solid rgba(255, 215, 0, 0.18);
+      border-radius: 10px;
+      padding: 14px 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 215, 0, 0.05);
+    }
+    .ui-top-left { position: absolute; top: 16px; left: 16px; min-width: 260px; }
+    .ui-top-right { position: absolute; top: 16px; right: 16px; min-width: 200px; text-align: right; }
+    .ui-bottom { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+    .ui-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #b8a040; margin-bottom: 6px; display: block; }
+    .ui-select, .ui-button {
+      background: linear-gradient(135deg, rgba(20, 20, 30, 0.95), rgba(10, 10, 18, 0.98));
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      color: #f5e8c0;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .ui-select:hover, .ui-button:hover {
+      border-color: #d4b840;
+      box-shadow: 0 0 12px rgba(212, 184, 64, 0.2);
+    }
+    .ui-select:focus, .ui-button:focus { outline: none; border-color: #00c8ff; box-shadow: 0 0 16px rgba(0, 200, 255, 0.3); }
+    .ui-select option { background: #0a0a12; color: #f5e8c0; }
+    .ui-button { width: auto; min-width: 110px; font-weight: 600; }
+    .ui-button.primary { background: linear-gradient(135deg, #1a3a1a, #0d250d); border-color: #4ade80; color: #86efac; }
+    .ui-button.primary:hover { border-color: #86efac; box-shadow: 0 0 16px rgba(74, 222, 128, 0.3); }
+    .ui-button.danger { background: linear-gradient(135deg, #3a1a1a, #250d0d); border-color: #f87171; color: #fca5a5; }
+    .ui-button.danger:hover { border-color: #fca5a5; box-shadow: 0 0 16px rgba(248, 113, 113, 0.3); }
+    .ui-button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .frame-counter { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 14px; color: #00c8ff; text-shadow: 0 0 8px rgba(0, 200, 255, 0.5); }
+    .resolution-badge { display: inline-block; padding: 2px 8px; background: rgba(0, 200, 255, 0.15); border: 1px solid rgba(0, 200, 255, 0.3); border-radius: 4px; font-size: 11px; color: #00c8ff; margin-left: 8px; }
+    .ui-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .ui-row > * { flex: 1; }
+    @media (max-width: 768px) {
+      .ui-top-left, .ui-top-right { position: relative; top: auto; left: auto; right: auto; min-width: auto; width: 100%; margin-bottom: 8px; }
+      #ui-overlay { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-container"></div>
+    <div id="ui-overlay">
+      <div class="ui-panel ui-top-left">
+        <span class="ui-label">Composition</span>
+        <select id="comp-select" class="ui-select"></select>
+        <span class="ui-label">Resolution</span>
+        <select id="res-select" class="ui-select">
+          <option value="preview">Preview (540×960)</option>
+          <option value="1080p">1080p (1080×1920)</option>
+          <option value="2k">2K (1440×2560)</option>
+        </select>
+      </div>
+      <div class="ui-panel ui-top-right">
+        <span class="ui-label">Frame</span>
+        <div class="frame-counter" id="frame-counter">0 / 2400 <span class="resolution-badge" id="res-badge">preview</span></div>
+      </div>
+      <div class="ui-panel ui-bottom">
+        <button id="play-btn" class="ui-button primary">Play Preview</button>
+        <button id="pause-btn" class="ui-button" disabled>Pause</button>
+        <button id="reset-btn" class="ui-button">Reset</button>
+        <button id="download-wav-btn" class="ui-button">Download Test WAV</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
