@@ -1,0 +1,46 @@
+{
+  "name": "shorts-studio",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --port 3000",
+    "new": "tsx scripts/new-comp.ts",
+    "simulate": "tsx scripts/simulate.ts",
+    "audio": "tsx scripts/render-audio.ts",
+    "build:comp": "tsx scripts/build-comp.ts",
+    "check": "tsx scripts/check-fresh.ts",
+    "seeds": "tsx scripts/find-seed.ts",
+    "verify:gpu": "node scripts/verify-gpu.mjs",
+    "render:local": "bash scripts/render-local.sh",
+    "render:t4": "bash scripts/render-t4.sh",
+    "probe:t4": "bash scripts/render-t4.sh --probe-only",
+    "report": "node scripts/summarize-report.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/media": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.547",
+    "three": "0.187.0",
+    "tone": "15.1.22"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "esbuild": "0.28.2",
+    "puppeteer": "25.19.0",
+    "tsx": "4.23.15",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
