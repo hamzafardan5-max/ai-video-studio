@@ -1,0 +1,6 @@
+Salamander Grand Piano — Alexander Holm
+Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License: https://creativecommons.org/licenses/by/3.0/
+Sample-library reference: https://sfzinstruments.github.io/pianos/salamander/
+Bundled source (Tone.js MP3 subset): https://tonejs.github.io/audio/salamander/
+The included MP3 files are unchanged from the Tone.js distribution.
